@@ -43,7 +43,7 @@ The MCP server provides multiple endpoints for different purposes:
 
 ## Features
 
-The integration is organized into eight main tool categories:
+The integration is organized into nine main tool categories:
 
 ### Work Item Tools
 - List work items using WIQL queries
@@ -156,6 +156,14 @@ The integration is organized into eight main tool categories:
 - Create intelligent alerts
 - Predict build failures
 - Optimize test selection
+
+### Wiki Tools
+- List all wikis in a project
+- Get wiki details by ID or name
+- Get wiki page content by path
+- Get wiki page content by ID
+- Get pageable list of wiki pages
+- Get wiki page metadata and view stats
 
 ## Installation
 
@@ -371,6 +379,94 @@ ALLOWED_TOOLS=listWorkItems,getWorkItemById,searchWorkItems,createWorkItem
 
 This would only enable the specified work item methods while disabling all others.
 
+#### Complete Tools List (Copy-Paste Ready)
+
+Below is the complete list of all available tool methods, organized by category. Copy and paste the tools you need into the `ALLOWED_TOOLS` environment variable or `x-azure-devops-allowed-tools` header.
+
+**All Tools (103 methods):**
+```
+listWorkItems,getWorkItemById,searchWorkItems,getRecentlyUpdatedWorkItems,getMyWorkItems,createWorkItem,updateWorkItem,addWorkItemComment,updateWorkItemState,assignWorkItem,createLink,bulkCreateWorkItems,getBoards,getBoardColumns,getBoardItems,moveCardOnBoard,getSprints,getCurrentSprint,getSprintWorkItems,getSprintCapacity,getTeamMembers,listProjects,getProjectDetails,createProject,getAreas,getIterations,createArea,createIteration,getProcesses,getWorkItemTypes,getWorkItemTypeFields,listRepositories,getRepository,createRepository,listBranches,searchCode,browseRepository,getFileContent,getCommitHistory,listPullRequests,createPullRequest,getPullRequest,getPullRequestComments,approvePullRequest,mergePullRequest,runAutomatedTests,getTestAutomationStatus,configureTestAgents,createTestDataGenerator,manageTestEnvironments,getTestFlakiness,getTestGapAnalysis,runTestImpactAnalysis,getTestHealthDashboard,runTestOptimization,createExploratorySessions,recordExploratoryTestResults,convertFindingsToWorkItems,getExploratoryTestStatistics,runSecurityScan,getSecurityScanResults,trackSecurityVulnerabilities,generateSecurityCompliance,integrateSarifResults,runComplianceChecks,getComplianceStatus,createComplianceReport,manageSecurityPolicies,trackSecurityAwareness,rotateSecrets,auditSecretUsage,vaultIntegration,listArtifactFeeds,getPackageVersions,publishPackage,promotePackage,deletePackageVersion,listContainerImages,getContainerImageTags,scanContainerImage,manageContainerPolicies,manageUniversalPackages,createPackageDownloadReport,checkPackageDependencies,getAICodeReview,suggestCodeOptimization,identifyCodeSmells,getPredictiveBugAnalysis,getDeveloperProductivity,getPredictiveEffortEstimation,getCodeQualityTrends,suggestWorkItemRefinements,suggestAutomationOpportunities,createIntelligentAlerts,predictBuildFailures,optimizeTestSelection,listWikis,getWiki,getWikiPage,getWikiPageById,getWikiPages,getWikiPageDetails
+```
+
+**By Category:**
+
+<details>
+<summary>Work Items (12 methods)</summary>
+
+```
+listWorkItems,getWorkItemById,searchWorkItems,getRecentlyUpdatedWorkItems,getMyWorkItems,createWorkItem,updateWorkItem,addWorkItemComment,updateWorkItemState,assignWorkItem,createLink,bulkCreateWorkItems
+```
+</details>
+
+<details>
+<summary>Boards & Sprints (9 methods)</summary>
+
+```
+getBoards,getBoardColumns,getBoardItems,moveCardOnBoard,getSprints,getCurrentSprint,getSprintWorkItems,getSprintCapacity,getTeamMembers
+```
+</details>
+
+<details>
+<summary>Projects (10 methods)</summary>
+
+```
+listProjects,getProjectDetails,createProject,getAreas,getIterations,createArea,createIteration,getProcesses,getWorkItemTypes,getWorkItemTypeFields
+```
+</details>
+
+<details>
+<summary>Git & Repositories (14 methods)</summary>
+
+```
+listRepositories,getRepository,createRepository,listBranches,searchCode,browseRepository,getFileContent,getCommitHistory,listPullRequests,createPullRequest,getPullRequest,getPullRequestComments,approvePullRequest,mergePullRequest
+```
+</details>
+
+<details>
+<summary>Testing (14 methods)</summary>
+
+```
+runAutomatedTests,getTestAutomationStatus,configureTestAgents,createTestDataGenerator,manageTestEnvironments,getTestFlakiness,getTestGapAnalysis,runTestImpactAnalysis,getTestHealthDashboard,runTestOptimization,createExploratorySessions,recordExploratoryTestResults,convertFindingsToWorkItems,getExploratoryTestStatistics
+```
+</details>
+
+<details>
+<summary>DevSecOps (13 methods)</summary>
+
+```
+runSecurityScan,getSecurityScanResults,trackSecurityVulnerabilities,generateSecurityCompliance,integrateSarifResults,runComplianceChecks,getComplianceStatus,createComplianceReport,manageSecurityPolicies,trackSecurityAwareness,rotateSecrets,auditSecretUsage,vaultIntegration
+```
+</details>
+
+<details>
+<summary>Artifact Management (12 methods)</summary>
+
+```
+listArtifactFeeds,getPackageVersions,publishPackage,promotePackage,deletePackageVersion,listContainerImages,getContainerImageTags,scanContainerImage,manageContainerPolicies,manageUniversalPackages,createPackageDownloadReport,checkPackageDependencies
+```
+</details>
+
+<details>
+<summary>AI-Assisted Development (12 methods)</summary>
+
+```
+getAICodeReview,suggestCodeOptimization,identifyCodeSmells,getPredictiveBugAnalysis,getDeveloperProductivity,getPredictiveEffortEstimation,getCodeQualityTrends,suggestWorkItemRefinements,suggestAutomationOpportunities,createIntelligentAlerts,predictBuildFailures,optimizeTestSelection
+```
+</details>
+
+<details>
+<summary>Wiki (6 methods)</summary>
+
+```
+listWikis,getWiki,getWikiPage,getWikiPageById,getWikiPages,getWikiPageDetails
+```
+</details>
+
+**For HTTP Headers (Remote Server):**
+```
+x-azure-devops-allowed-tools: listWikis,getWiki,getWikiPage,getWikiPageById,getWikiPages,getWikiPageDetails
+```
+
 #### Entra ID Authentication
 
 For Entra ID authentication, ensure you have Azure CLI installed and authenticated:
@@ -496,6 +592,7 @@ The service layer handles direct communication with the Azure DevOps API:
 - `DevSecOpsService`: DevSecOps operations
 - `ArtifactManagementService`: Artifact management operations
 - `AIAssistedDevelopmentService`: AI-assisted development operations
+- `WikiService`: Wiki operations
 
 ### Tools Layer
 
@@ -509,6 +606,7 @@ The tools layer wraps the services and provides a consistent interface for the M
 - `DevSecOpsTools`: Tools for DevSecOps operations
 - `ArtifactManagementTools`: Tools for artifact management operations
 - `AIAssistedDevelopmentTools`: Tools for AI-assisted development operations
+- `WikiTools`: Tools for wiki operations
 
 ## Tool Registration
 

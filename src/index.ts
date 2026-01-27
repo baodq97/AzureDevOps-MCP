@@ -11,6 +11,7 @@ import { TestingCapabilitiesTools } from './Tools/TestingCapabilitiesTools';
 import { DevSecOpsTools } from './Tools/DevSecOpsTools';
 import { ArtifactManagementTools } from './Tools/ArtifactManagementTools';
 import { AIAssistedDevelopmentTools } from './Tools/AIAssistedDevelopmentTools';
+import { WikiTools } from './Tools/WikiTools';
 import { z } from 'zod';
 import { EntraAuthHandler } from './Services/EntraAuthHandler';
 
@@ -33,6 +34,7 @@ async function main() {
     const devSecOpsTools = new DevSecOpsTools(azureDevOpsConfig);
     const artifactManagementTools = new ArtifactManagementTools(azureDevOpsConfig);
     const aiAssistedDevelopmentTools = new AIAssistedDevelopmentTools(azureDevOpsConfig);
+    const wikiTools = new WikiTools(azureDevOpsConfig);
 
     // Create MCP server
     const server = new McpServer({
@@ -1890,6 +1892,127 @@ async function main() {
           return {
             content: result.content,
             rawData: result.rawData,
+          };
+        }
+      );
+
+    // Register Wiki Tools
+    allowedTools.has('listWikis') &&
+      server.tool(
+        'listWikis',
+        'List all wikis in a project',
+        {
+          projectId: z.string().optional().describe('Project ID (defaults to configured project)'),
+        },
+        async (params, extra) => {
+          const result = await wikiTools.listWikis(params);
+          return {
+            content: result.content,
+            rawData: result.rawData,
+            isError: result.isError,
+          };
+        }
+      );
+
+    allowedTools.has('getWiki') &&
+      server.tool(
+        'getWiki',
+        'Get a specific wiki by ID or name',
+        {
+          wikiIdentifier: z.string().describe('Wiki ID or name'),
+          projectId: z.string().optional().describe('Project ID (defaults to configured project)'),
+        },
+        async (params, extra) => {
+          const result = await wikiTools.getWiki(params);
+          return {
+            content: result.content,
+            rawData: result.rawData,
+            isError: result.isError,
+          };
+        }
+      );
+
+    allowedTools.has('getWikiPage') &&
+      server.tool(
+        'getWikiPage',
+        'Get a wiki page by path',
+        {
+          wikiIdentifier: z.string().describe('Wiki ID or name'),
+          path: z.string().optional().describe('Page path (e.g., "/Home")'),
+          recursionLevel: z.enum(['none', 'oneLevel', 'oneLevelPlusNestedEmptyFolders', 'full']).optional().describe('Recursion level for subpages'),
+          includeContent: z.boolean().optional().describe('Include page content (default: true)'),
+          version: z.string().optional().describe('Git branch/tag/commit'),
+          versionType: z.enum(['branch', 'tag', 'commit']).optional().describe('Type of version specifier'),
+          projectId: z.string().optional().describe('Project ID (defaults to configured project)'),
+        },
+        async (params, extra) => {
+          const result = await wikiTools.getWikiPage(params);
+          return {
+            content: result.content,
+            rawData: result.rawData,
+            isError: result.isError,
+          };
+        }
+      );
+
+    allowedTools.has('getWikiPageById') &&
+      server.tool(
+        'getWikiPageById',
+        'Get a wiki page by ID',
+        {
+          wikiIdentifier: z.string().describe('Wiki ID or name'),
+          pageId: z.number().describe('Page ID'),
+          recursionLevel: z.enum(['none', 'oneLevel', 'oneLevelPlusNestedEmptyFolders', 'full']).optional().describe('Recursion level for subpages'),
+          includeContent: z.boolean().optional().describe('Include page content (default: true)'),
+          projectId: z.string().optional().describe('Project ID (defaults to configured project)'),
+        },
+        async (params, extra) => {
+          const result = await wikiTools.getWikiPageById(params);
+          return {
+            content: result.content,
+            rawData: result.rawData,
+            isError: result.isError,
+          };
+        }
+      );
+
+    allowedTools.has('getWikiPages') &&
+      server.tool(
+        'getWikiPages',
+        'Get a pageable list of wiki pages',
+        {
+          wikiIdentifier: z.string().describe('Wiki ID or name'),
+          pageViewsForDays: z.number().optional().describe('Number of days to include page view stats'),
+          continuationToken: z.string().optional().describe('Continuation token for pagination'),
+          top: z.number().optional().describe('Maximum number of pages to return'),
+          projectId: z.string().optional().describe('Project ID (defaults to configured project)'),
+        },
+        async (params, extra) => {
+          const result = await wikiTools.getWikiPages(params);
+          return {
+            content: result.content,
+            rawData: result.rawData,
+            isError: result.isError,
+          };
+        }
+      );
+
+    allowedTools.has('getWikiPageDetails') &&
+      server.tool(
+        'getWikiPageDetails',
+        'Get wiki page metadata and view stats',
+        {
+          wikiIdentifier: z.string().describe('Wiki ID or name'),
+          pageId: z.number().describe('Page ID'),
+          pageViewsForDays: z.number().optional().describe('Number of days to include page view stats'),
+          projectId: z.string().optional().describe('Project ID (defaults to configured project)'),
+        },
+        async (params, extra) => {
+          const result = await wikiTools.getWikiPageDetails(params);
+          return {
+            content: result.content,
+            rawData: result.rawData,
+            isError: result.isError,
           };
         }
       );
